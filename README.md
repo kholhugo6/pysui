@@ -1,11 +1,12 @@
 # pysui
 
-Experimental (alpha) python client side toolkit for Sui - WIP and expect significant refactoring
+Python SUI client SDK for Sui - WIP and expect significant refactoring
 
 ## Known issues or missing capability
 * No batch transaction coverage yet
 * Doesn't use mnemonics yet (see [Issue](https://github.com/FrankC01/pysui/issues/9))
 * Partial coverage for `sui_getTransaction...` RPC API
+* Doesn't support `sui_getEvents` added in SUI 0.15.0
 
 ## Ready to run
 Requires:
@@ -20,31 +21,26 @@ with different configuration (e.g. Local)
 ### Setup environment
 `python3 -m venv pysuienv`
 
+If, instead, you want to work with repo source code then read DEVELOP.md from repo
+
 ### Activate
 `source pysuienv/bin/activate`
 
-### Load packages
-`pip list`
-
-  * If you get a warning about upgrading pip... do so
-
-`pip install -r requirements.txt` .
-
-  * If you get an error with secp256k1 then:
-    `pip install wheel` and try to install requirements again
+### Install `pysui`
+`pip install pysui`
 
 ### Run sample wallet app for help
-`python -m samples.wallet`
+`wallet`
 
 #### Output
 ```bash
-usage: wallet.py [options] command [--command_options]
+usage: wallet [options] command [--command_options]
 
 options:
   -h, --help            show this help message and exit
 
 commands:
-  {active-address,addresses,new-address,gas,object,objects,rpcapi,merge-coin,split-coin,transfer-object,transfer-sui,pay,paysui,payallsui,package-object,package,publish,call,events,committee,txns}
+  {active-address,addresses,new-address,gas,object,objects,rpcapi,committee,merge-coin,split-coin,transfer-object,transfer-sui,pay,paysui,payallsui,package-object,package,publish,call,txns}
     active-address      Shows active address
     addresses           Shows all addresses
     new-address         Generate new address and keypair
@@ -52,6 +48,7 @@ commands:
     object              Show object by id
     objects             Show all objects
     rpcapi              Show Sui RPC API information
+    committee           Show committee info for epoch
     merge-coin          Merge two coins together
     split-coin          Split coin into one or more coins
     transfer-object     Transfer an object from one address to another
@@ -63,32 +60,11 @@ commands:
     package             Show normalized package information
     publish             Publish a SUI package
     call                Call a move contract function
-    events              Show events for types
-    committee           Show committee info for epoch
     txns                Show transaction information
 ```
-### Run sample wallet app for event query help
-`python -m samples.wallet events -h`
 
-### Output
-```bash
-usage: events subcommand [--subcommand_options]
-
-options:
-  -h, --help            show this help message and exit
-
-subcommand:
-  {module,struct,object,recipient,sender,time,transaction}
-    module              Return events emitted in a specified Move module
-    struct              Return events with the given move event struct name
-    object              Return events associated with the given object
-    recipient           Return events associated with the given recipient
-    sender              Return events associated with the given sender
-    time                Return events emitted in [start_time, end_time) interval
-    transaction         Return events emitted by the given transaction
-```
 ### Run sample wallet app for transaction query help
-`python -m samples.wallet txns -h`
+`wallet txns -h`
 
 ### Output
 ```bash
@@ -111,11 +87,10 @@ To run locally, especially useful when devnet is down, below are the steps to fo
 2. `sui genesis --working-dir sui_local/`
 3. `sui start --network.config sui_local/network.yaml`
 4. Open another terminal
-5. `sui-node --config-path sui_local/fullnode.yaml`
-6. If you haven't already, setup your `pysui` environment as shown [above](#setup-environment)
-7. Prefix `pysui` commands with `--cfg ~/sui_local/client.yaml`
+5. If you haven't already, setup your `pysui` environment as shown [above](#setup-environment)
+6. Prefix `pysui` commands with `--cfg ~/sui_local/client.yaml`
 
 Example:
 ```bash
-python -m samples.wallet --cfg ~/sui_local/client.yaml gas
+wallet --cfg ~/sui_local/client.yaml gas
 ```
