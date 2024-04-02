@@ -47,10 +47,12 @@ def main():
         var_args.pop("subcommand")
         parsed = argparse.Namespace(**var_args)
         if cfg_local:
+            print(f"Using configuration from suibase localnet")
             cfg = SuiConfig.sui_base_config()
         else:
             cfg = SuiConfig.default_config()
-        print(f"Using configuration from {os.environ[PYSUI_CLIENT_CONFIG_ENV]}")
+            print(f"Using configuration from {os.environ[PYSUI_CLIENT_CONFIG_ENV]}")
+
         cmd_call(SyncClient(cfg), parsed)
     else:
         print(f"Unable to resolve function for {parsed.subcommand}")
