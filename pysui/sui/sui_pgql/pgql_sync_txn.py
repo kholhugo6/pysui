@@ -600,30 +600,23 @@ class SuiTransaction(txbase):
         ):
             # Prep args
             cap_obj_arg, policy_arg = self._argparse.build_args(
-                self.client,
                 [upgrade_cap, upgrade_cap.content["policy"]],
                 txbase._PUBLISH_UPGRADE,
             )
+
             # Capture input offsets to preserve location of upgrade_cap ObjectArg
             cap_arg = len(self.builder.inputs)
             # Authorize, publish and commit the upgrade
-            # parms = self._argparse.build_args(
-            #     [upgrade_cap, upgrade_cap.content["policy"]], txbase._PUBLISH_UPGRADE
-            # )
-
+            auth_cmd = self.builder.authorize_upgrade(
+                cap_obj_arg, policy_arg, PureInput.as_input(digest)
+            )
             return self.builder.commit_upgrade(
                 bcs.Argument("Input", cap_arg),
                 self.builder.publish_upgrade(
                     modules,
                     dependencies,
                     bcs.Address.from_str(upgrade_cap.content["package"]),
-                    self.builder.authorize_upgrade(
-                        *self._argparse.build_args(
-                            [upgrade_cap, upgrade_cap.content["policy"]],
-                            txbase._PUBLISH_UPGRADE,
-                        ),
-                        PureInput.as_input(digest),
-                    ),
+                    auth_cmd,
                 ),
             )
         else:
