@@ -1,13 +1,5 @@
 #    Copyright Frank V. Castellucci
-#    Licensed under the Apache License, Version 2.0 (the "License");
-#    you may not use this file except in compliance with the License.
-#    You may obtain a copy of the License at
-#        http://www.apache.org/licenses/LICENSE-2.0
-#    Unless required by applicable law or agreed to in writing, software
-#    distributed under the License is distributed on an "AS IS" BASIS,
-#    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-#    See the License for the specific language governing permissions and
-#    limitations under the License.
+#    SPDX-License-Identifier: Apache-2.0
 
 # -*- coding: utf-8 -*-
 # pylint: disable=too-many-instance-attributes
@@ -46,10 +38,7 @@ _SUI_PACAKGE_AUTHORIZE_UPGRADE: str = "authorize_upgrade"
 _SUI_PACAKGE_COMMIt_UPGRADE: str = "commit_upgrade"
 
 # Standard library logging setup
-logger = logging.getLogger("pysui.transaction_builder")
-if not logging.getLogger().handlers:
-    logger.addHandler(logging.NullHandler())
-    logger.propagate = False
+logger = logging.getLogger()
 
 
 @versionchanged(version="0.17.0", reason="Support bool arguments")
@@ -330,11 +319,10 @@ class ProgrammableTransactionBuilder:
         return bcs.Argument("Input", out_index)
 
     @versionchanged(version="0.20.0", reason="Check for duplication. See bug #99")
-    @versionchanged(version="0.73.0", reason="Support unresolved object types")
     def input_obj(
         self,
         key: bcs.BuilderArg,
-        object_arg: Union[bcs.ObjectArg, bcs.UnresolvedObjectArg],
+        object_arg: bcs.ObjectArg,
     ) -> bcs.Argument:
         """."""
         logger.debug("Adding object input")
@@ -352,17 +340,11 @@ class ProgrammableTransactionBuilder:
                         return bcs.Argument("Input", e_index)
                     e_index += 1
             self.inputs[key] = bcs.CallArg(key.enum_name, object_arg)
-            self.objects_registry[key.value.to_address_str()] = object_arg.enum_name
-        elif key.enum_name == "Unresolved" and isinstance(
-            object_arg, bcs.UnresolvedObjectArg
-        ):
-            self.inputs[key] = bcs.CallArg("UnresolvedObject", object_arg)
-            self.objects_registry[key.value] = object_arg
         else:
             raise ValueError(
                 f"Expected Object builder arg and ObjectArg, found {key.enum_name} and {type(object_arg)}"
             )
-        # self.objects_registry[key.value.to_address_str()] = object_arg.enum_name
+        self.objects_registry[key.value.to_address_str()] = object_arg.enum_name
         # self.objects_registry.add(key.value.to_address_str())
         logger.debug(f"New object input created at index {out_index}")
         return bcs.Argument("Input", out_index)
@@ -372,14 +354,6 @@ class ProgrammableTransactionBuilder:
         """."""
         oval: bcs.Address = object_arg.value.ObjectID
         barg = bcs.BuilderArg("Object", oval)
-        return self.input_obj(barg, object_arg)
-
-    @versionadded(version="0.73.0", reason="Support stand-alone Unresolved objects")
-    def input_obj_from_unresolved_object(
-        self, object_arg: bcs.UnresolvedObjectArg
-    ) -> bcs.Argument:
-        """."""
-        barg = bcs.BuilderArg("Unresolved", object_arg.ObjectStr)
         return self.input_obj(barg, object_arg)
 
     def command(
@@ -559,7 +533,6 @@ class ProgrammableTransactionBuilder:
                 Union[
                     bcs.Argument,
                     bcs.ObjectArg,
-                    bcs.UnresolvedObjectArg,
                     tuple[bcs.BuilderArg, bcs.ObjectArg],
                 ]
             ],
@@ -578,8 +551,6 @@ class ProgrammableTransactionBuilder:
             for fcoin in object_ref:
                 if isinstance(fcoin, bcs.ObjectArg):
                     fcoin = self.input_obj_from_objarg(fcoin)
-                elif isinstance(fcoin, bcs.UnresolvedObjectArg):
-                    fcoin = self.input_obj_from_unresolved_object(fcoin)
                 elif isinstance(fcoin, tuple):
                     fcoin = self.input_obj(*fcoin)
                 from_args.append(fcoin)
