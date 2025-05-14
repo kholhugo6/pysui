@@ -7,11 +7,11 @@
 
 from typing import Any
 import json
-import canoser
 import pysui.sui.sui_bcs.bcs_stnd as bcse
+import pysui.sui.sui_bcs.pysui_bcs as pbcsbase
 
 
-class _OptionalStub(canoser.RustOptional):
+class _OptionalStub(pbcsbase.BCS_Optional):
     """This is removed during generation."""
 
     def to_json(self, sort_keys=False, indent=4):
